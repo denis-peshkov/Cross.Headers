@@ -9,7 +9,7 @@
     "test": "node --test apply-pr-labels.test.mjs pr-scope.test.mjs flatten-paginated.test.mjs load-review-rules.test.mjs"
   },
   "dependencies": {
-    "@cursor/sdk": "^1.6.0",
+    "@cursor/sdk": "1.0.38",
     "zod": "^4.6.6"
   },
   "resolutions": {
