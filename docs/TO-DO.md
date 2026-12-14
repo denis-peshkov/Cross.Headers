@@ -1,6 +1,6 @@
 ﻿# TO-DO (cross-version backlog)
 
-> **Id high-water:** C0 · H0 · M0 · L0
+> **Id high-water:** C0 · H0 · M0 · L5
 >
 > **Приоритет:** —
 
@@ -22,3 +22,4 @@
 
 ## Принято (осознанный trade-off)
 
+- Hotfix только иконки пакета + triage deps; API / middleware / лицензия не трогались.
