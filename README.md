@@ -1,4 +1,4 @@
-[![License](https://img.shields.io/github/license/denis-peshkov/Cross.Headers)](LICENSE)
+[![License](https://img.shields.io/github/license/denis-peshkov/Cross.Headers)](LICENSE.md)
 [![GitHub Release Date](https://img.shields.io/github/release-date/denis-peshkov/Cross.Headers?label=released)](https://github.com/denis-peshkov/Cross.Headers/releases)
 [![NuGetVersion](https://img.shields.io/nuget/v/Cross.Headers.svg)](https://nuget.org/packages/Cross.Headers/)
 [![NugetDownloads](https://img.shields.io/nuget/dt/Cross.Headers.svg)](https://nuget.org/packages/Cross.Headers/)
@@ -13,11 +13,11 @@
 ![Activity](https://img.shields.io/github/commit-activity/m/denis-peshkov/Cross.Headers)
 ![Activity](https://img.shields.io/github/commit-activity/y/denis-peshkov/Cross.Headers)
 
+![TFM](https://img.shields.io/badge/TFM-net6.0%20%7C%20net7.0%20%7C%20net8.0%20%7C%20net9.0%20%7C%20net10.0%20%7C%20net11.0-512BD4)
+
 # Cross.Headers
 
 ASP.NET Core middleware boilerplate for handling correlation id, security headers (CSP), and user context based on configuration and OpenIdConnect authentication. Provides `IHeadersContextAccessor` as a scoped service for request-scoped access to correlation id, system/business ids, language, currency, user-agent, and authenticated user data.
-
-**Target frameworks:** `net6.0`, `net7.0`, `net8.0`, `net9.0`, `net10.0`
 
 ## Features
 
@@ -123,15 +123,19 @@ app.UseAuthorization();   // should be before UseMvc() / MapControllers()
 
 ## Release notes
 
-See [ReleaseNotes.txt](ReleaseNotes.txt) and [GitHub Releases](https://github.com/denis-peshkov/Cross.Headers/releases).
+See [docs/CHANGELOG.md](docs/CHANGELOG.md) and [GitHub Releases](https://github.com/denis-peshkov/Cross.Headers/releases).
 
 ## Contributing
 
+See [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) for branch policy, PR process, and testing conventions.
+
+Short path:
+
 1. Fork the repository.
-2. Create a feature branch (`git checkout -b feature/your-change`).
-3. Commit your changes with a clear message.
-4. Push the branch and open a pull request.
+2. Branch from `dev` (`feature/*`, `fix/*`, or `chore/*`).
+3. Commit your changes with a clear English message.
+4. Open a pull request **into `dev`**.
 
 ## License
 
-This project is licensed under the MIT License — see the [LICENSE](LICENSE) file for details.
+This project is licensed under the Apache License 2.0 — see the [LICENSE.md](LICENSE.md) file for details.

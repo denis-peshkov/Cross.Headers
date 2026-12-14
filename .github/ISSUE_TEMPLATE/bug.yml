@@ -1,0 +1,114 @@
+name: Bug report
+description: Reproducible defect in Cross.Headers (middleware, accessor, headers, defaults).
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        We may close this issue without comment if required fields are empty or verification boxes are not checked honestly.
+
+        **Never paste** live access tokens, passwords, or production secrets. Redact or use placeholders.
+
+  - type: input
+    id: package-version
+    attributes:
+      label: Cross.Headers NuGet version
+      description: e.g. `1.3.0` from [nuget.org](https://www.nuget.org/packages/Cross.Headers/)
+      placeholder: "x.y.z"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: target-framework
+    attributes:
+      label: Target framework (TFM)
+      options:
+        - net6.0
+        - net7.0
+        - net8.0
+        - net9.0
+        - net10.0
+        - net11.0
+        - Other (describe below)
+    validations:
+      required: true
+
+  - type: input
+    id: host
+    attributes:
+      label: Host / integration surface
+      description: e.g. ASP.NET Core Minimal API, MVC, TestHost unit test only
+      placeholder: "ASP.NET Core 8 Minimal API + AddHeaders"
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: verification
+    attributes:
+      label: Verification
+      description: Please verify before submitting. If you cannot check these honestly, use the **Question** template instead.
+      options:
+        - label: I searched [open and closed issues](https://github.com/denis-peshkov/Cross.Headers/issues?q=is%3Aissue) and did not find a duplicate.
+          required: true
+        - label: I am on the latest **Cross.Headers** version listed on NuGet (or the issue also reproduces on the latest).
+          required: true
+        - label: I can reproduce this with a **minimal** setup (not only in a large private app), or I attached the smallest repro I can share.
+          required: true
+        - label: I removed secrets from logs, config snippets, and stack traces in this report.
+          required: true
+
+  - type: textarea
+    id: context
+    attributes:
+      label: What were you trying to do (and why)?
+      description: Middleware pipeline order, headers involved, or API surface.
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened?
+      description: Actual behavior, exceptions, HTTP status, log excerpts (redacted).
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect to happen?
+    validations:
+      required: true
+
+  - type: textarea
+    id: repro
+    attributes:
+      label: Step-by-step reproduction
+      description: |
+        Include middleware order, request headers, relevant appsettings keys (values redacted), and commands if applicable.
+      render: shell
+      placeholder: |
+        builder.Services.AddHeaders(builder.Configuration);
+        app.UseMiddleware<HeadersMiddleware>();
+        app.UseMiddleware<DefaultHeadersMiddleware>();
+        # request with X-Country-Code: (empty)
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area (if known)
+      options:
+        - Unknown
+        - HeadersMiddleware / request headers
+        - DefaultHeadersMiddleware / config defaults
+        - UserHeadersMiddleware / claims / scopes
+        - IHeadersContextAccessor / MapFrom
+        - CSP / response headers
+        - DI / AddHeaders
+        - Packaging / TFM / nuspec
+        - Documentation
+    validations:
+      required: true

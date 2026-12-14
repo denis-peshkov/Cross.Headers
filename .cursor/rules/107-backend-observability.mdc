@@ -1,0 +1,28 @@
+---
+description: Backend observability — logging, metrics, tracing
+globs:
+  - "**/*.cs"
+alwaysApply: false
+---
+# Backend observability
+
+## Logging
+
+- **ILogger<T>** - use typed logger `ILogger<T>` where T is the class
+- **Log levels**:
+  - `LogInformation` - informational messages
+  - `LogWarning` - warnings
+  - `LogError` - errors
+- **Structured logging** - use parameterized messages
+
+Example:
+```csharp
+_logger.LogInformation("Received SubmitResume request. ModelState.IsValid: {IsValid}", ModelState.IsValid);
+_logger.LogWarning("ModelState error for {Key}: {Errors}", error.Key, errors);
+_logger.LogError("Error processing request: {Error}", exception);
+```
+
+## Monitoring
+
+- **Metrics** - use metrics to track performance
+- **Tracing** - use tracing to track requests

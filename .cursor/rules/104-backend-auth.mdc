@@ -1,0 +1,104 @@
+---
+description: Authentication and authorization patterns
+globs:
+  - "**/*.cs"
+alwaysApply: false
+---
+# Authentication and authorization
+
+## Authentication
+
+- **OAuth Authentication** - use OAuth for authentication
+- **JWT tokens** - use JWT tokens for authentication
+- **Configuration** - configure authentication via `services.AddOAuthAuthentication(configuration)`
+- **Middleware order** - `UseAuthentication()` must be called before `UseAuthorization()`
+
+Example setup:
+```csharp
+services.AddOAuthAuthentication(configuration);
+services.AddAuthorization();
+
+// In ConfigureApp:
+app.UseAuthentication();  // must be before UseAuthorization
+app.UseAuthorization();
+```
+
+## Authorization
+
+- ** [Authorize] attribute** - use `[Authorize]` to protect controllers and methods
+- **Custom attributes** - use custom attributes for permission checks
+- **Permission checks** - use `AuthorizeFieldsPermissionsAttribute` and `AuthorizeScopesOrPermissionsAttribute` for access control
+
+Example:
+```csharp
+[Authorize]
+[AuthorizeScopesOrPermissions("vacancies:write")]
+[HttpPost("SubmitResume")]
+public async Task<ApiEnvelope<bool>> SubmitResumeAsync(...)
+{
+    // ...
+}
+```
+
+## Custom authorization attributes
+
+- **AuthorizeScopesOrPermissionsAttribute** - check scopes or permissions
+- **AuthorizeFieldsPermissionsAttribute** - check field-level permissions (for PATCH requests)
+- **Check logic** - attributes must check permissions via `IHeadersContextAccessor`
+
+Example AuthorizeScopesOrPermissionsAttribute:
+```csharp
+[AuthorizeScopesOrPermissions(new[] { "vacancies:write" }, "vacancies.write")]
+[HttpPost("SubmitResume")]
+public async Task<ApiEnvelope<bool>> SubmitResumeAsync(...)
+{
+    // Checks for scope "vacancies.write" or permission "vacancies:write"
+}
+```
+
+Example AuthorizeFieldsPermissionsAttribute:
+```csharp
+[AuthorizeFieldsPermissions("vacancies", "update")]
+[HttpPatch("UpdateVacancy")]
+public async Task<ApiEnvelope<bool>> UpdateVacancyAsync(...)
+{
+    // Checks permissions for each field in the PATCH request
+    // e.g. "vacancies.title.update", "vacancies.description.update"
+}
+```
+
+## Permissions and Scopes
+
+- **Permissions** - use for resource access control
+- **Scopes** - use for access scope checks (OAuth scopes)
+- **Permission format** - use `resource:action` (e.g. `vacancies:write`)
+- **Field permission format** - use `resource.field.action` (e.g. `vacancies.title.update`)
+
+## Getting user information
+
+- **IHeadersContextAccessor** - use to get user information and permissions
+- **UserPermissions** - get user permissions via `headersContextAccessor.UserPermissions`
+- **Claims** - get user claims via `context.HttpContext.User.Claims`
+
+Example:
+```csharp
+var headersContextAccessor = context.HttpContext.RequestServices
+    .GetRequiredService<IHeadersContextAccessor>();
+
+var userPermissions = headersContextAccessor.UserPermissions;
+var hasPermission = userPermissions?.Contains("vacancies:write") ?? false;
+```
+
+## Authorization error handling
+
+- **ForbiddenException** - throw `ForbiddenException` when access is denied
+- **401 Unauthorized** - return 401 when not authenticated
+- **403 Forbidden** - return 403 when lacking permissions
+
+Example:
+```csharp
+if (!hasPermission)
+{
+    throw new ForbiddenException("Access denied");
+}
+```

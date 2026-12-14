@@ -1,0 +1,122 @@
+---
+description: Canonical .NET / NUnit testing rules (naming, structure, categories).
+globs:
+  - "**/*Tests.cs"
+  - "**/*Test.cs"
+  - "**/*Tests/**/*.cs"
+alwaysApply: false
+---
+
+# .NET testing
+
+**Canonical source** for .NET test conventions. Keep project docs and triage checklists aligned with this file — do not invent a second naming style.
+
+Stack: **NUnit** (adapt category constants to the test project's shared helpers if present).
+
+## Documentation
+
+- **Do not require** XML `/// <summary>` (or other API-doc comments) on test classes, `[SetUp]`/`[TearDown]`, or `[Test]` methods.
+- A descriptive `Given[X]_When[Y]_Then[Z]` name is enough; do **not** flag missing XML docs on tests as a review finding.
+- Optional XML on shared test helpers/base classes is fine when it clarifies non-obvious fixtures — not mandatory.
+
+## Test naming
+
+- **Pattern:** `Given[X]_When[Y]_Then[Z]`
+  - **Given** — context / preconditions (`[X]`)
+  - **When** — action under test (`[Y]`)
+  - **Then** — expected outcome (`[Z]`)
+- **Do not** append `Async` to test method names (even when the method returns `async Task`).
+- **Do not** use `Method_Should_Expected_When_Condition` or other legacy styles for new or renamed tests.
+- Names must be descriptive; `[X]` / `[Y]` / `[Z]` are PascalCase phrases without spaces.
+
+Examples:
+
+```csharp
+[Test]
+public void GivenValidInput_WhenHandlerRuns_ThenReturnsSuccess()
+{
+    // Arrange / Act / Assert
+}
+
+[Test]
+public async Task GivenValidInput_WhenHandlerRuns_ThenReturnsSuccess()
+{
+    // Arrange / Act / Assert
+}
+```
+
+## Test structure
+
+- **Arrange–Act–Assert (AAA)** — structure every test this way.
+- Prefer readable setup over clever helpers; share fixtures via base classes or test fixtures when the project already uses them.
+
+Example:
+
+```csharp
+[Test]
+public async Task GivenValidResume_WhenSubmitResume_ThenReturnsSuccess()
+{
+    // Arrange
+    var dto = new SubmitResumeDto
+    {
+        Name = "Test User",
+        Email = "test@example.com"
+    };
+
+    // Act
+    var result = await _handler.Handle(new SubmitResumeCommand { Dto = dto }, CancellationToken.None);
+
+    // Assert
+    Assert.True(result);
+}
+```
+
+## Categories (NUnit)
+
+Put `[Category(…)]` **on each `[Test]` method only** — never on the test class, `[TestFixture]`, or a base class (e.g. `EFTestsBase`). Use the project's `TestCategory` constants when present.
+
+| Category | Purpose |
+|---|---|
+| `Unit` | Isolated unit under test; mocks; no real I/O / DB |
+| `Integration` | Components together (e.g. InMemory DB, HTTP mocks, end-to-end in-process flows) |
+| `Functional` | Broader E2E / TestServer / external dependencies (use sparingly) |
+
+Classify by what the **method** does (DB / multi-component → `Integration`; pure logic / mocks only → `Unit`), not by folder or fixture base.
+
+```csharp
+[Test]
+[Category(TestCategory.UNIT)]
+public void GivenValidInput_WhenParse_ThenReturnsValue() { /* … */ }
+
+[Test]
+[Category(TestCategory.INTEGRATION)]
+public async Task GivenPersistedToken_WhenValidate_ThenReturnsTrue() { /* … */ }
+```
+
+```bash
+dotnet test --filter "Category=Unit"
+dotnet test --filter "Category=Integration"
+```
+
+## Layout
+
+- Mirror production areas under the test project (e.g. by feature or layer: services, handlers, UI).
+- Prefer separate folders for unit vs integration when the suite is large.
+- New behavior in a PR **must** have matching tests; cover failure paths for auth, security, and money-sensitive logic.
+- Never commit real secrets, tokens, or production credentials in fixtures.
+
+## Local verification
+
+```bash
+dotnet build
+dotnet test
+```
+
+With OpenCover (when the pipeline uses it):
+
+```bash
+dotnet test path/to/Tests.csproj \
+  --collect:"XPlat Code Coverage" \
+  --results-directory ./TestResults \
+  -- DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.Format=opencover
+```

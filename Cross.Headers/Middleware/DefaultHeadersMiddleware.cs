@@ -61,7 +61,7 @@ public class DefaultHeadersMiddleware
             headersContextAccessor.CurrencyCode = currencyDefault;
         }
 
-        await _next(httpContext);
+        await _next(httpContext).ConfigureAwait(false);
     }
 
     private static string ResolveDefault(IConfiguration configuration, string key, string fallback)

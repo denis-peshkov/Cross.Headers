@@ -1,0 +1,31 @@
+---
+description: Branches/PR targets, minimal diff, chat vs GitHub language
+alwaysApply: true
+---
+
+# Team workflow
+
+## Branches and pull requests
+
+| Who | Create branch | Open PR into |
+|---|---|---|
+| **Contributors** | `feature/*`, `fix/*`, `chore/*` | **`dev` only** |
+| **Repository owner** | any, including `release/*`, `hotfix/*` | `dev`, `master`, release/hotfix as needed |
+
+- Never suggest contributors target **`master`**, **`release/*`**, or **`hotfix/*`**.
+- CI enforces owner-only rules: `.github/workflows/branch-policy.yml`.
+- After push to **`master`**, CI merges **`master` → `dev`** and pushes (no PR) via **`TAGTOKEN`** (admin bypass of Protect-dev): `.github/workflows/backmerge-master-to-dev.yml` (noop if `dev` already contains `master`; fails on conflicts).
+- Full policy: `CONTRIBUTING.md` → **Branches and releases**.
+
+## Working with code
+
+- **Always check the linter** before finishing changes.
+- **Do not delete files** without explicit user instruction.
+- **Preserve existing structure** — match architecture and patterns in the touched area.
+- **Minimal diff** — no unrelated refactors or drive-by formatting.
+
+## Communication / language
+
+- **Chat with the user** — Russian (project user rule).
+- **Code comments** — English; explain "why", not "what".
+- **GitHub-facing text** (issues, PRs, commit messages) — **English** per `CONTRIBUTING.md`.

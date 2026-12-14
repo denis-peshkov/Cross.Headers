@@ -2,11 +2,11 @@
 
 public class HeadersMiddleware
 {
-    private static readonly Regex _mobileCheck =
-        new(HeadersConstants.MobileCheck, RegexOptions.IgnoreCase | RegexOptions.Multiline | RegexOptions.Compiled);
+    private static readonly Regex _mobileCheck
+        = new(HeadersConstants.MobileCheck, RegexOptions.IgnoreCase | RegexOptions.Multiline | RegexOptions.Compiled);
 
-    private static readonly Regex _mobileVersionCheck =
-        new(HeadersConstants.MobileVersionCheck, RegexOptions.IgnoreCase | RegexOptions.Multiline | RegexOptions.Compiled);
+    private static readonly Regex _mobileVersionCheck
+        = new(HeadersConstants.MobileVersionCheck, RegexOptions.IgnoreCase | RegexOptions.Multiline | RegexOptions.Compiled);
 
     private readonly RequestDelegate _next;
     private readonly ILogger<HeadersMiddleware> _logger;
@@ -70,17 +70,23 @@ public class HeadersMiddleware
             return Task.CompletedTask;
         });
 
-        await _next.Invoke(httpContext);
+        await _next.Invoke(httpContext).ConfigureAwait(false);
     }
 
     private static bool TryGetHeaderValue<T>(IReadOnlyDictionary<string, StringValues> headers, string headerKey, out T value)
     {
         value = default!;
         if (!headers.TryGetValue(headerKey.ToLower(), out var headerValues))
+        {
             return false;
+        }
+
         var valueString = headerValues.FirstOrDefault();
         if (valueString == null)
+        {
             return false;
+        }
+
         try
         {
             value = typeof(T) == typeof(Guid)
@@ -99,7 +105,9 @@ public class HeadersMiddleware
         var toReturn = default(T);
 
         if (!headers.TryGetValue(headerKey.ToLower(), out var headerValues))
+        {
             return toReturn;
+        }
 
         var valueString = headerValues.FirstOrDefault();
         if (valueString != null)

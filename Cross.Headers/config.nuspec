@@ -1,4 +1,4 @@
-<?xml version="1.0"?>
+﻿<?xml version="1.0"?>
 <package xmlns="http://schemas.microsoft.com/packaging/2013/05/nuspec.xsd">
   <metadata>
     <id>Cross.Headers</id>
@@ -8,14 +8,14 @@
     <projectUrl>https://github.com/denis-peshkov/Cross.Headers</projectUrl>
     <repository type="git" url="https://github.com/denis-peshkov/Cross.Headers.git" />
     <copyright>Copyright 2026 Denis Peshkov</copyright>
-    <license type="expression">MIT</license>
+    <license type="expression">Apache-2.0</license>
     <requireLicenseAcceptance>false</requireLicenseAcceptance>
     <readme>README.md</readme>
     <icon>icon.png</icon>
     <description>ASP.NET Core middleware boilerplate for handling correlation id, security headers and user context based on configuration and OpenIdConnect authentication.</description>
     <tags>.NET ASP.NET ASP.NETCore Middleware Headers Security CorrelationId CSP OpenIdConnect Configuration UserContext</tags>
     <releaseNotes>
-      Added X-Country-Code / CountryCode and CountryDefault; README and tests updated.
+      Major: license MIT → Apache-2.0. Also net11.0 TFM, ConfigureAwait(false). See docs/CHANGELOG.md and docs/BREAKING.md.
     </releaseNotes>
     <dependencies>
       <group targetFramework="net6.0">
@@ -35,8 +35,12 @@
         <dependency id="Microsoft.Extensions.Configuration.Binder" version="9.0.14" />
       </group>
       <group targetFramework="net10.0">
-        <dependency id="Microsoft.AspNetCore.Authentication.OpenIdConnect" version="10.0.3" />
-        <dependency id="Microsoft.Extensions.Configuration.Binder" version="10.0.5" />
+        <dependency id="Microsoft.AspNetCore.Authentication.OpenIdConnect" version="10.0.14" />
+        <dependency id="Microsoft.Extensions.Configuration.Binder" version="10.0.14" />
+      </group>
+      <group targetFramework="net11.0">
+        <dependency id="Microsoft.AspNetCore.Authentication.OpenIdConnect" version="11.0.1" />
+        <dependency id="Microsoft.Extensions.Configuration.Binder" version="11.0.1" />
       </group>
     </dependencies>
   </metadata>
@@ -46,6 +50,7 @@
     <file src="..\Cross.Headers\bin\Release\net8.0\Cross.Headers*.*" target="lib\net8.0" />
     <file src="..\Cross.Headers\bin\Release\net9.0\Cross.Headers*.*" target="lib\net9.0" />
     <file src="..\Cross.Headers\bin\Release\net10.0\Cross.Headers*.*" target="lib\net10.0" />
+    <file src="..\Cross.Headers\bin\Release\net11.0\Cross.Headers*.*" target="lib\net11.0" />
     <file src="..\README.md" target="" />
     <file src="..\icon.png" target="" />
   </files>

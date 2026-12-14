@@ -1,7 +1,7 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFrameworks>net6.0;net7.0;net8.0;net9.0;net10.0</TargetFrameworks>
+    <TargetFrameworks>net6.0;net7.0;net8.0;net9.0;net10.0;net11.0</TargetFrameworks>
     <LangVersion>11</LangVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
@@ -11,15 +11,10 @@
     <NoWarn>1701;1702;1591;CS8618;NU1701;</NoWarn>
   </PropertyGroup>
 
-  <Target Name="DeleteBinObjFolders" AfterTargets="Clean">
-    <RemoveDir Directories=".\bin\**" />
-    <Delete Files=".\obj\**\*.cs" />
-  </Target>
-
   <!--
     Microsoft.AspNetCore.Authentication.OpenIdConnect: major aligns with $(TargetFramework).
     Microsoft.Extensions.Configuration.Binder: net6–8 share 8.0.x (as in Serilog.Sinks.ApplicationInsights.AspNetCore);
-    net9/net10 use the same patch line as that project for Extensions.Bind
+    net9/net10/net11 use the same patch line per TFM for Extensions.Binder.
   -->
   <PropertyGroup Condition="'$(TargetFramework)' == 'net6.0'">
     <MicrosoftAspNetCoreAuthenticationOpenIdConnectVersion>6.0.25</MicrosoftAspNetCoreAuthenticationOpenIdConnectVersion>
@@ -40,6 +35,10 @@
   <PropertyGroup Condition="'$(TargetFramework)' == 'net10.0'">
     <MicrosoftAspNetCoreAuthenticationOpenIdConnectVersion>10.0.14</MicrosoftAspNetCoreAuthenticationOpenIdConnectVersion>
     <MicrosoftExtConfigurationBinderVersion>10.0.14</MicrosoftExtConfigurationBinderVersion>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net11.0'">
+    <MicrosoftAspNetCoreAuthenticationOpenIdConnectVersion>11.0.1</MicrosoftAspNetCoreAuthenticationOpenIdConnectVersion>
+    <MicrosoftExtConfigurationBinderVersion>11.0.1</MicrosoftExtConfigurationBinderVersion>
   </PropertyGroup>
 
   <ItemGroup>

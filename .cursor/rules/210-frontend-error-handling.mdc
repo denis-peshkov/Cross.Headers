@@ -1,0 +1,198 @@
+---
+globs:
+  - "apps/**/*.ts"
+  - "libs/**/*.ts"
+  - "client/**/*.ts"
+  - "client/**/*.tsx"
+alwaysApply: false
+---
+
+# Error handling
+
+## HTTP error handling
+
+- **In ApiService** - common error handling should be in `ApiService`
+- **In components** - handle specific errors in components via `catchError`
+- **User messages** - use translations for error messages
+
+ApiService example:
+```typescript
+private handleError = (error: HttpErrorResponse): Observable<never> => {
+  if (error.status === 401) {
+    // Handle unauthorized access
+    this.router.navigate(['/login']);
+  } else if (error.status === 403) {
+    // Handle forbidden access
+    console.error('Access denied');
+  } else if (error.status >= 500) {
+    // Handle server errors
+    console.error('Server error:', error);
+  }
+
+  return throwError(() => error);
+};
+```
+
+Component example:
+```typescript
+this.apiService.post$(endpoint, formData)
+  .pipe(
+    takeUntilDestroyed(this.destroyRef),
+    catchError(error => {
+      console.error('Error submitting resume:', error);
+      alert(this.translationService.get('common_resume_error'));
+      return of(null);
+    }),
+  )
+  .subscribe({
+    next: (response) => {
+      if (response) {
+        // Handle successful response
+      }
+    },
+  });
+```
+
+## Form validation error handling
+
+- **Form validation** - check `form.invalid` before submission
+- **markAllAsTouched()** - call to display validation errors
+- **Show errors** - display validation errors next to fields via form components
+
+Example:
+```typescript
+onSubmit(): void {
+  if (this.form.invalid) {
+    this.form.markAllAsTouched();
+    return;
+  }
+
+  // Submit form
+}
+```
+
+## Field validation error handling
+
+- **Custom validators** - create custom validators for specific validation
+- **Show errors** - form components automatically show validation errors
+- **Error messages** - use translations for validation error messages
+
+Example:
+```typescript
+this.form = this.fb.group({
+  phone: ['', [Validators.required, this.phoneValidator]],
+});
+
+phoneValidator(control: AbstractControl): ValidationErrors | null {
+  const phone = control.value;
+  if (!phone) return null;
+
+  if (!isValidPhoneNumber(phone)) {
+    return { invalidPhone: true };
+  }
+
+  return null;
+}
+```
+
+## Routing error handling
+
+- **Check data** - verify data exists before use
+- **Redirect when missing** - redirect if data is not found
+- **Handle invalid parameters** - validate route parameters
+
+Example:
+```typescript
+ngOnInit(): void {
+  const vacancyId = this.route.snapshot.paramMap.get('id');
+
+  if (!vacancyId) {
+    this.router.navigate(['../'], { relativeTo: this.route });
+    return;
+  }
+
+  this.vacancy = vacancies.find(v => v.id === vacancyId);
+
+  if (!this.vacancy) {
+    this.router.navigate(['../'], { relativeTo: this.route });
+    return;
+  }
+}
+```
+
+## Error logging
+
+- **console.error** - use `console.error` to log errors during development
+- **Do not log sensitive data** - do not log passwords, tokens, or personal data
+- **Structured logging** - log with context for debugging
+
+Example:
+```typescript
+catchError(error => {
+  console.error('Error submitting resume:', {
+    endpoint,
+    error: error.message,
+    status: error.status,
+    timestamp: new Date().toISOString(),
+  });
+  return throwError(() => error);
+})
+```
+
+## User-facing error messages
+
+- **Use translations** - all error messages must be translated via `TranslationService`
+- **Friendly messages** - messages should be clear to users, without technical details
+- **Do not show technical details** - do not show stack traces, error codes, or technical details to users
+
+Example:
+```typescript
+// ❌ Bad
+alert(`Error: ${error.message}`);
+alert(`Status: ${error.status}`);
+
+// ✅ Good
+alert(this.translationService.get('common_resume_error'));
+
+// ✅ Good - with context, but without technical details
+const message = this.translationService.get('common_resume_error');
+alert(`${message}. Please try again later.`);
+```
+
+## Error handling in Observable chains
+
+- **catchError** - use `catchError` to handle errors in Observable chains
+- **Return fallback value** - return a fallback value via `of()` on error
+- **Rethrow error** - use `throwError()` if the error should propagate
+
+Example:
+```typescript
+this.apiService.get$<Vacancy[]>('/vacancies')
+  .pipe(
+    takeUntilDestroyed(this.destroyRef),
+    catchError(error => {
+      console.error('Error loading vacancies:', error);
+      // Return empty array as fallback
+      return of([]);
+    }),
+  )
+  .subscribe(vacancies => {
+    this.vacancies = vacancies;
+  });
+```
+
+## Global error handling
+
+- **ErrorHandler** - use Angular `ErrorHandler` for global handling of unhandled errors
+- **Interceptors** - use HTTP interceptors for global HTTP error handling
+
+ErrorHandler example:
+```typescript
+@Injectable()
+export class GlobalErrorHandler implements ErrorHandler {
+  handleError(error: Error): void {
+    console.error('Global error:', error);
+    // Send to monitoring service
+  }
+}
+```

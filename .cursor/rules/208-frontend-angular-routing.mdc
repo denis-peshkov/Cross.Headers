@@ -1,0 +1,150 @@
+---
+globs:
+  - "apps/**/*.ts"
+  - "libs/**/*.ts"
+  - "client/**/*.ts"
+  - "client/**/*.tsx"
+alwaysApply: false
+---
+
+# Angular routing
+
+## Route structure
+
+- **Path constants** - use `ROUTE_PATH` from `core/constants/route.path.ts` for all paths
+- **Export constant** - routes must be exported as a constant (e.g. `export const vacanciesRoutes: Routes = [...]`)
+
+Example:
+```typescript
+import { Routes } from '@angular/router';
+import { ROUTE_PATH } from './core/constants';
+
+export const routes: Routes = [
+  {
+    path: ROUTE_PATH.COMPANY_VACANCIES,
+    loadChildren: () => import('./pages/vacancies/vacancies.routes')
+      .then(m => m.vacanciesRoutes),
+  },
+];
+```
+
+## Lazy loading
+
+- **Always use lazy loading** - all components must be loaded lazily via `loadComponent` or `loadChildren`
+- **Dynamic import** - use `import()` for dynamic component loading
+- **Export constant** - for child routes, export a constant with routes
+
+Component example:
+```typescript
+{
+  path: ROUTE_PATH.COMPANY_VACANCIES,
+  loadComponent: () => import('./pages/vacancies/vacancies.component')
+    .then(m => m.VacanciesComponent),
+}
+```
+
+Child routes example:
+```typescript
+// vacancies.routes.ts
+export const vacanciesRoutes: Routes = [
+  {
+    path: '',
+    pathMatch: 'full',
+    loadComponent: () => import('./vacancies.component')
+      .then((m) => m.VacanciesComponent),
+  },
+  {
+    path: ':id',
+    loadComponent: () => import('./vacancy/vacancy.component')
+      .then((m) => m.VacancyComponent),
+  },
+];
+
+// app.routes.ts
+{
+  path: ROUTE_PATH.COMPANY_VACANCIES,
+  loadChildren: () => import('./pages/vacancies/vacancies.routes')
+    .then(m => m.vacanciesRoutes),
+}
+```
+
+## Route parameters
+
+- **Getting parameters** - use `ActivatedRoute.snapshot.paramMap.get('id')` to get parameters
+- **Typing** - check parameter presence before use
+- **Redirect when missing** - if a parameter is required and missing, perform a redirect
+
+Example:
+```typescript
+ngOnInit(): void {
+  const vacancyId = this.route.snapshot.paramMap.get('id');
+
+  if (vacancyId) {
+    this.vacancy = vacancies.find(v => v.id === vacancyId) || null;
+
+    if (!this.vacancy) {
+      this.router.navigate(['../'], { relativeTo: this.route });
+      return;
+    }
+  } else {
+    this.router.navigate(['../'], { relativeTo: this.route });
+    return;
+  }
+}
+```
+
+## Navigation
+
+- **RouterLink** - use `[routerLink]` for navigation in templates
+- **Relative paths** - use relative paths `['./', id]` for child routes
+- **Router.navigate()** - use `router.navigate()` for programmatic navigation
+
+Template example:
+```html
+<a [routerLink]="['./', vacancy.id]">
+  {{ vacancy.title }}
+</a>
+```
+
+Component example:
+```typescript
+this.router.navigate(['../'], { relativeTo: this.route });
+```
+
+## Guards
+
+- **CanMatchFn** - use functional guards (`CanMatchFn`) instead of classes
+- **inject()** - use `inject()` to get dependencies in functional guards
+- **Application** - apply guards via `canMatch: [guardName]` in route configuration
+
+Example:
+```typescript
+export const langValidateGuard: CanMatchFn = (route, segments) => {
+  const router = inject(Router);
+  const languageStore = inject(LanguageStore);
+
+  // Guard logic
+  return true; // or router.createUrlTree([...])
+};
+```
+
+## Versioning and language prefixes
+
+- **Language prefix** - use `:lang` in the first route segment
+- **Language guard** - use `langValidateGuard` to validate and add the language prefix
+- **Path constants** - paths without language prefix; prefix is added automatically
+
+Example:
+```typescript
+{
+  path: ':lang',
+  canMatch: [langValidateGuard],
+  children: [
+    {
+      path: ROUTE_PATH.COMPANY_VACANCIES,
+      loadChildren: () => import('./pages/vacancies/vacancies.routes')
+        .then(m => m.vacanciesRoutes),
+    },
+  ],
+}
+```

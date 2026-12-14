@@ -1,0 +1,103 @@
+---
+globs:
+  - "apps/**/*.ts"
+  - "libs/**/*.ts"
+  - "client/**/*.ts"
+  - "client/**/*.tsx"
+alwaysApply: false
+---
+
+# HTTP rules
+
+## ApiService
+
+- **Use ApiService** - all HTTP requests must go through `ApiService`
+- **Do not use HttpClient directly** - do not inject `HttpClient` in components; use `ApiService`
+
+## ApiService methods
+
+- **`get$<T>(endpoint: string)`** - for GET requests
+- **`post$<T>(endpoint: string, data: any, options?: BodyOptions)`** - for POST requests
+- **`$` suffix** - all methods return Observable and have the `$` suffix
+- **Typing** - always specify the return type via generic `<T>`
+
+Example:
+```typescript
+this.apiService.get$<Vacancy[]>('/vacancies')
+  .pipe(takeUntilDestroyed(this.destroyRef))
+  .subscribe(vacancies => {
+    this.vacancies = vacancies;
+  });
+```
+
+## Endpoint constants
+
+- **Use `API_ENDPOINTS`** - all endpoints must be defined in `core/constants/api.endpoints.ts`
+- **Do not hardcode paths** - do not use string literals for API paths
+
+Example:
+```typescript
+import { API_ENDPOINTS } from '../../../core/constants';
+
+const endpoint = API_ENDPOINTS.VACANCIES.SUBMIT_RESUME;
+this.apiService.post$(endpoint, formData, {})
+  .pipe(takeUntilDestroyed(this.destroyRef))
+  .subscribe();
+```
+
+## Error handling
+
+- **Handle in service** - `ApiService` should handle common errors (401, 403, 500)
+- **Handle in component** - handle specific errors in components via `catchError`
+
+Example:
+```typescript
+this.apiService.post$(endpoint, data)
+  .pipe(
+    takeUntilDestroyed(this.destroyRef),
+    catchError(error => {
+      console.error('Error:', error);
+      alert('An error occurred while submitting data');
+      return of(null);
+    }),
+  )
+  .subscribe(response => {
+    if (response) {
+      // Handle successful response
+    }
+  });
+```
+
+## FormData
+
+- **Use FormData** - use `FormData` to send files
+- **Type options** - use `BodyOptions` for request options
+
+Example:
+```typescript
+const formData = new FormData();
+formData.append('Name', this.form.get('name')?.value);
+formData.append('Resume', resumeFile);
+
+this.apiService.post$(endpoint, formData, {
+  observe: 'body',
+})
+  .pipe(takeUntilDestroyed(this.destroyRef))
+  .subscribe();
+```
+
+## Headers and parameters
+
+- **Use interceptors** - use interceptors for common headers (e.g. `X-Language-Code`, `X-Correlation-ID`)
+- **Request options** - pass specific headers via `options`
+
+Example:
+```typescript
+this.apiService.post$(endpoint, data, {
+  headers: {
+    'Custom-Header': 'value',
+  },
+})
+  .pipe(takeUntilDestroyed(this.destroyRef))
+  .subscribe();
+```
