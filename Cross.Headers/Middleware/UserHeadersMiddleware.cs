@@ -50,6 +50,6 @@ public class UserHeadersMiddleware
                 .ToList() ?? new List<string>();
         }
 
-        await _next.Invoke(httpContext);
+        await _next.Invoke(httpContext).ConfigureAwait(false);
     }
 }

@@ -1,0 +1,65 @@
+---
+globs:
+  - "apps/**/*.spec.ts"
+  - "libs/**/*.spec.ts"
+  - "client/**/*.spec.ts"
+alwaysApply: false
+---
+
+
+# Angular testing
+
+## Unit tests
+
+- **Jasmine and Karma** - use Jasmine for unit tests
+- **Naming** - use descriptive test names
+- **Isolation** - each test must be isolated
+
+## Test structure
+
+- **describe/it** - use `describe` to group tests, `it` for individual tests
+- **beforeEach** - use `beforeEach` for setup before each test
+
+Example:
+```typescript
+describe('VacancyComponent', () => {
+  let component: VacancyComponent;
+  let fixture: ComponentFixture<VacancyComponent>;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [VacancyComponent],
+    });
+    fixture = TestBed.createComponent(VacancyComponent);
+    component = fixture.componentInstance;
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+});
+```
+
+## Mocks and stubs
+
+- **Use mocks** - mock all dependencies
+- **SpyOn** - use `spyOn` to mock methods
+
+## Typing parameters in tests
+
+- **`done` parameter** - always type `done` as `DoneFn` from Jasmine to avoid TS7006
+
+Example:
+```typescript
+it('should handle async operation', (done: DoneFn) => {
+  service.someAsyncMethod().subscribe({
+    next: (result) => {
+      expect(result).toBeTruthy();
+      done();
+    },
+    error: (err: any) => done.fail(err),
+  });
+});
+```
+
+**Important**: Always specify type `DoneFn` for the `done` parameter in async tests to avoid TypeScript TS7006 (Parameter 'done' implicitly has an 'any' type).

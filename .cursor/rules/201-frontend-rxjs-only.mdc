@@ -1,0 +1,93 @@
+---
+globs:
+- "apps/**/*.ts"
+- "libs/**/*.ts"
+- "client/**/*.ts"
+- "client/**/*.tsx"
+alwaysApply: false
+---
+
+# RxJS rules
+
+## Using RxJS
+
+- **RxJS only** - use only RxJS for async operations
+- **Do not use Promises** - avoid direct Promise usage; wrap in Observable when needed
+- **RxJS operators** - use operators from `rxjs/operators` and `rxjs`
+
+## Subscription management
+
+- **`takeUntilDestroyed`** - always use for automatic unsubscribe
+- **Do not `subscribe()` without unsubscribe** - always use `takeUntilDestroyed` or another unsubscribe mechanism
+- **`finalize`** - use to run code after Observable completes (e.g. set loading flags)
+
+Example:
+```typescript
+this.translationService.loadResource$(this.resource)
+  .pipe(
+    takeUntilDestroyed(this.destroyRef),
+    finalize(() => this.isResourceLoaded = true),
+  )
+  .subscribe();
+```
+
+## Operators
+
+- **`distinctUntilChanged`** - prevent duplicate values
+- **`switchMap`** - switch between Observables (e.g. on language change)
+- **`map`** - transform data
+- **`tap`** - side effects (logging, caching)
+- **`catchError`** - error handling
+
+Example:
+```typescript
+this.languageStore.currentLanguage$
+  .pipe(
+    distinctUntilChanged(),
+    switchMap(lang => {
+      // Load resources for new language
+      return this.loadResourcesForLanguage(lang);
+    }),
+    tap(data => console.log('Loaded:', data)),
+    catchError(error => {
+      console.error('Error:', error);
+      return of([]);
+    }),
+  )
+  .subscribe();
+```
+
+## Observables in services
+
+- **Return Observable** - service methods should return `Observable<T>`
+- **`$` suffix** - use `$` suffix for methods returning Observable (e.g. `getData$()`, `loadResource$()`)
+- **Typing** - always specify Observable type (e.g. `Observable<Vacancy[]>`)
+
+Example:
+```typescript
+loadResource$(resource: string): Observable<Translation[]> {
+  return this.http.get<Translation[]>(`/assets/i18n/${resource}.json`);
+}
+```
+
+## Caching
+
+- **`shareReplay`** - cache Observable results
+- **In-memory cache** - use Map for in-service caching
+
+Example:
+```typescript
+private readonly memoryCache = new Map<string, Translation[]>();
+
+getData$(key: string): Observable<Translation[]> {
+  if (this.memoryCache.has(key)) {
+    return of(this.memoryCache.get(key)!);
+  }
+
+  return this.http.get<Translation[]>(`/api/data/${key}`)
+    .pipe(
+      tap(data => this.memoryCache.set(key, data)),
+      shareReplay(1),
+    );
+}
+```

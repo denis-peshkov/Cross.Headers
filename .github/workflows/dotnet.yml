@@ -52,6 +52,7 @@ jobs:
             8.0.x
             9.0.x
             10.0.x
+            11.0.x
 
       - name: Setup NuGet
         uses: NuGet/setup-nuget@v2.0.0
@@ -116,7 +117,7 @@ jobs:
         uses: denis-peshkov/update-nuspec-action@v2
 
       - name: Nuget Pack
-        run: nuget pack _nuget/config.nuspec -Symbols -Version ${{ env.semVer }}
+        run: nuget pack Cross.Headers/config.nuspec -Symbols -Version ${{ env.semVer }}
 
       # Git tags: only stable SemVer on master (release/hotfix without auto v* tag).
       # Idempotent on rerun: accept existing tag only when it points at this commit; never overwrite.

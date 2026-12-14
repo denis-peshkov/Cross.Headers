@@ -1,0 +1,102 @@
+---
+description: API style — envelopes, versioning, HTTP conventions
+globs:
+  - "**/*.cs"
+alwaysApply: false
+---
+# API style
+
+## Versioning
+
+- **ApiVersion attribute** - use `[ApiVersion("1.0")]` for versioning
+- **Routing** - use `[Route("api/v{version:apiVersion}/[controller]")]`
+- **URL versions** - version specified in the URL path
+
+Example:
+```csharp
+[ApiController]
+[ApiVersion("1.0")]
+[Route("api/v{version:apiVersion}/[controller]")]
+public class VacanciesController : ControllerBase
+{
+}
+```
+
+## HTTP methods
+
+- **POST** - for creating resources and operations with side effects
+- **GET** - read-only data access
+- **Method naming** - use `Async` suffix for all async methods
+
+Example:
+```csharp
+[HttpPost("SubmitResume")]
+public async Task<ApiEnvelope<bool>> SubmitResumeAsync(
+    [FromForm] SubmitResumeDto request,
+    CancellationToken cancellationToken)
+{
+    // ...
+}
+```
+
+## Response format
+
+- **ApiEnvelope<T>** - wrap all responses in `ApiEnvelope<T>`
+- **Typing** - always specify the return type
+
+Example:
+```csharp
+return new ApiEnvelope<bool>(await _mediator.Send(command, cancellationToken));
+```
+
+## File uploads
+
+- **FromForm** - use `[FromForm]` for file uploads
+- **RequestFormLimits** - use `[RequestFormLimits]` to limit file size
+
+Example:
+```csharp
+[HttpPost("SubmitResume")]
+[RequestFormLimits(MultipartBodyLengthLimit = 10485760, ValueLengthLimit = int.MaxValue)]
+public async Task<ApiEnvelope<bool>> SubmitResumeAsync(
+    [FromForm] SubmitResumeDto request,
+    CancellationToken cancellationToken)
+{
+    // ...
+}
+```
+
+## Error handling
+
+- **ModelState validation** - check `ModelState.IsValid` in controllers
+- **Error logging** - log all validation errors
+- **Consistent responses** - use `ApiEnvelope` for all responses, including errors
+
+Example:
+```csharp
+if (!ModelState.IsValid)
+{
+    foreach (var error in ModelState)
+    {
+        _logger.LogWarning("ModelState error for {Key}: {Errors}",
+            error.Key,
+            string.Join(", ", error.Value.Errors.Select(e => e.ErrorMessage)));
+    }
+}
+```
+
+## CancellationToken
+
+- **Always accept** - all async methods must accept `CancellationToken`
+- **Pass through** - pass `CancellationToken` to all async operations
+
+Example:
+```csharp
+public async Task<ApiEnvelope<bool>> SubmitResumeAsync(
+    [FromForm] SubmitResumeDto request,
+    CancellationToken cancellationToken)
+{
+    return new ApiEnvelope<bool>(
+        await _mediator.Send(command, cancellationToken));
+}
+```

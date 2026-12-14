@@ -1,0 +1,95 @@
+---
+description: .NET general — GlobalUsings, naming, logging; host CQRS when Web.Api exists
+globs:
+  - "**/*.cs"
+  - "**/*.csproj"
+alwaysApply: false
+---
+
+# General .NET backend rules
+
+## Scope
+
+- **Always (any .NET project in the tree):** GlobalUsings, naming/async suffix, logging, validation, `CancellationToken`.
+- **Product API hosts** with `Web.Api/Modules/` + MediatR: follow Architecture / Controllers below.
+- **Library / process-engine packages** (no `Web.Api`): keep existing library patterns (services, steps, flows) — do not invent MediatR modules.
+
+## Global usings
+
+- **`GlobalUsings.cs` only** — do not use file-scoped `using` in `.cs` files; all imports go in the project's `GlobalUsings.cs`.
+- **`ImplicitUsings`** — `disable` in `.csproj`; do not enable SDK implicit usings.
+- **New namespace** — when adding types from a new namespace, update `GlobalUsings.cs`, not local `using` in files.
+
+## Architecture
+
+- **Modular structure** - code organized by modules in `Web.Api/Modules/`
+- **CQRS with MediatR** - use the CQRS pattern with MediatR
+- **Controllers** - controllers only for routing; logic in Handlers
+
+## Naming
+
+- **Controllers** - PascalCase with `Controller` suffix (e.g. `VacanciesController`)
+- **Handlers** - PascalCase with `Handler` or `CommandHandler`/`QueryHandler` suffix
+- **DTOs** - PascalCase with `Dto` suffix (e.g. `SubmitResumeDto`)
+- **Commands/Queries** - PascalCase with `Command`/`Query` suffix (e.g. `SubmitResumeCommand`)
+- **Async methods** - all async methods must have the `Async` suffix
+
+## Controllers
+
+- **Minimal logic** - controllers should contain only routing
+- **Use MediatR** - all business logic in Handlers via MediatR
+- **API versioning** - use `[ApiVersion("1.0")]` and `[Route("api/v{version:apiVersion}/[controller]")]`
+
+Example:
+```csharp
+[ApiController]
+[ApiVersion("1.0")]
+[Route("api/v{version:apiVersion}/[controller]")]
+public class VacanciesController : ControllerBase
+{
+    private readonly IMediator _mediator;
+    private readonly ILogger<VacanciesController> _logger;
+
+    public VacanciesController(IMediator mediator, ILogger<VacanciesController> logger)
+    {
+        _mediator = mediator;
+        _logger = logger;
+    }
+
+    [HttpPost("SubmitResume")]
+    public async Task<ApiEnvelope<bool>> SubmitResumeAsync(
+        [FromForm] SubmitResumeDto request,
+        CancellationToken cancellationToken)
+    {
+        var command = new SubmitResumeCommand
+        {
+            Dto = request ?? new SubmitResumeDto()
+        };
+
+        return new ApiEnvelope<bool>(await _mediator.Send(command, cancellationToken));
+    }
+}
+```
+
+## Logging
+
+- **ILogger<T>** - use typed logger `ILogger<T>` where T is the controller/service class
+- **Structured logging** - use parameterized messages
+- **Log levels** - use `LogInformation`, `LogWarning`, `LogError` appropriately
+
+Example:
+```csharp
+_logger.LogInformation("Received SubmitResume request. ModelState.IsValid: {IsValid}", ModelState.IsValid);
+_logger.LogWarning("ModelState error for {Key}: {Errors}", error.Key, string.Join(", ", errors));
+```
+
+## Validation
+
+- **ModelState** - check `ModelState.IsValid` in controllers
+- **FluentValidation** - use FluentValidation for DTO validation
+- **Error logging** - log validation errors
+
+## API responses
+
+- **ApiEnvelope<T>** - wrap all responses in `ApiEnvelope<T>` for a consistent format
+- **CancellationToken** - always accept `CancellationToken` in async methods

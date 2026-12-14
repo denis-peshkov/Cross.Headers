@@ -1,0 +1,9 @@
+blank_issues_enabled: false
+
+contact_links:
+  - name: NuGet package
+    url: https://www.nuget.org/packages/Cross.Headers/
+    about: Published package versions and download stats.
+  - name: README / usage
+    url: https://github.com/denis-peshkov/Cross.Headers/blob/dev/README.md
+    about: Registration, middleware order, headers, and configuration.

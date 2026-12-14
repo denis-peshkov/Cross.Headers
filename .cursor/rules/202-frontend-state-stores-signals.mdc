@@ -1,0 +1,119 @@
+---
+globs:
+  - "apps/**/*.ts"
+  - "libs/**/*.ts"
+  - "client/**/*.ts"
+  - "client/**/*.tsx"
+alwaysApply: false
+---
+
+# State management: Stores and Signals
+
+## Current approach
+
+- **RxJS and services** - primary approach: RxJS Observable and services for state
+- **LanguageStore** - use `LanguageStore` for application language
+- **BehaviorSubject** - use `BehaviorSubject` to hold current state
+
+## LanguageStore pattern
+
+- **Store as service** - service with Observable for state
+- **Current value** - use `currentLanguage$` Observable to subscribe to changes
+- **Synchronous value** - use `currentLanguageCode` to get current value
+
+Example:
+```typescript
+@Injectable({ providedIn: 'root' })
+export class LanguageStore {
+  private readonly _currentLanguage$ = new BehaviorSubject<LanguageCode>('RU');
+
+  get currentLanguage$(): Observable<LanguageCode> {
+    return this._currentLanguage$.asObservable();
+  }
+
+  get currentLanguageCode(): LanguageCode {
+    return this._currentLanguage$.value;
+  }
+
+  setCurrentLanguageCode(lang: LanguageCode): void {
+    this._currentLanguage$.next(lang);
+  }
+}
+```
+
+## Usage in components
+
+- **Subscribe via pipe** - use `pipe(takeUntilDestroyed(this.destroyRef))` for subscription
+- **distinctUntilChanged** - prevent duplicate values
+
+Example:
+```typescript
+this.languageStore.currentLanguage$
+  .pipe(
+    distinctUntilChanged(),
+    switchMap(lang => {
+      // React to language change
+      return this.loadResourcesForLanguage(lang);
+    }),
+    takeUntilDestroyed(this.destroyRef),
+  )
+  .subscribe();
+```
+
+## Caching in services
+
+- **In-memory cache** - use `Map` for in-service caching
+- **Cache key** - use composite key (e.g. `${lang}_${resource}`)
+
+Example:
+```typescript
+@Injectable({ providedIn: 'root' })
+export class TranslationService {
+  private readonly memoryCache = new Map<string, Translation[]>();
+
+  loadResource$(resource: string): Observable<Translation[]> {
+    const lang = this.languageStore.currentLanguageCode;
+    const cacheKey = `${lang}_${resource}`;
+
+    if (this.memoryCache.has(cacheKey)) {
+      return of(this.memoryCache.get(cacheKey)!);
+    }
+
+    return this.http.get<Translation[]>(`/assets/i18n/${lang}/${resource}.json`)
+      .pipe(
+        tap(data => this.memoryCache.set(cacheKey, data)),
+        shareReplay(1),
+      );
+  }
+}
+```
+
+## Angular Signals (if used)
+
+- **signal()** - use `signal()` for reactive state
+- **computed()** - use `computed()` for derived values
+- **effect()** - use `effect()` for side effects
+
+Example:
+```typescript
+import { signal, computed } from '@angular/core';
+
+export class Component {
+  private readonly _isOpen = signal<boolean>(false);
+
+  readonly isOpen = this._isOpen.asReadonly();
+  readonly isClosed = computed(() => !this._isOpen());
+
+  open(): void {
+    this._isOpen.set(true);
+  }
+
+  close(): void {
+    this._isOpen.set(false);
+  }
+}
+```
+
+## Note
+
+The project **primarily uses RxJS and services**. Signals are used rarely (only in individual components). For new functionality, prefer the RxJS + BehaviorSubject pattern as in `LanguageStore`.
