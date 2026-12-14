@@ -5,15 +5,15 @@ Sections are **newest first** (top) → **oldest last** (bottom). When skipping 
 
 | Upgrade path | Section |
 |---|---|
-| `1.3.0` → `1.3.1+` | [From 1.3.0 to 1.3.1](#from-130-to-131) |
+| `1.3.0` → `2.0.0+` | [From 1.3.0 to 2.0.0](#from-130-to-200) |
 
 Breaking-change details live **only** in this file. [`Cross.Headers/config.nuspec`](../Cross.Headers/config.nuspec) `releaseNotes` should link here and must not duplicate the versioned sections.
 
 ---
 
-## From 1.3.0 to 1.3.1
+## From 1.3.0 to 2.0.0
 
-Release: [v1.3.1](https://github.com/denis-peshkov/Cross.Headers/releases/tag/v1.3.1).
+Release: [v2.0.0](https://github.com/denis-peshkov/Cross.Headers/releases/tag/v2.0.0).
 
 ### License
 

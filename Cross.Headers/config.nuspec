@@ -15,7 +15,7 @@
     <description>ASP.NET Core middleware boilerplate for handling correlation id, security headers and user context based on configuration and OpenIdConnect authentication.</description>
     <tags>.NET ASP.NET ASP.NETCore Middleware Headers Security CorrelationId CSP OpenIdConnect Configuration UserContext</tags>
     <releaseNotes>
-      net11.0 TFM; license Apache-2.0; middleware ConfigureAwait(false). See docs/CHANGELOG.md and docs/BREAKING.md.
+      Major: license MIT → Apache-2.0. Also net11.0 TFM, ConfigureAwait(false). See docs/CHANGELOG.md and docs/BREAKING.md.
     </releaseNotes>
     <dependencies>
       <group targetFramework="net6.0">

@@ -4,7 +4,7 @@ Published versions: [GitHub Releases](https://github.com/denis-peshkov/Cross.Hea
 
 ---
 
-## v1.3.1 — 14 Dec 2026
+## v2.0.0 — 14 Dec 2026
 
 ### Library
 
@@ -20,7 +20,7 @@ Published versions: [GitHub Releases](https://github.com/denis-peshkov/Cross.Hea
 ### Packaging / CI
 
 - `dotnet.yml`: install .NET 11.0.x SDK; pack from `Cross.Headers/config.nuspec`.
-- GitVersion: feature-branch label uses named capture `{BranchName}`.
+- GitVersion: `next-version: 2.0.0`; feature-branch label uses named capture `{BranchName}`.
 
 ### Documentation
 

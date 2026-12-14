@@ -1,14 +1,14 @@
 ﻿Ниже — **проблемы внутри библиотеки**, по уровню критичности. Аудит по дельте ветки относительно базовой ветки (обычно `master`).
 
-> **Версия:** `1.3.1` · **ветка:** `dev` · **база:** `origin/master` · **дата:** `2026-12-14`
+> **Версия:** `2.0.0` · **ветка:** `dev` · **база:** `origin/master` · **дата:** `2026-12-14`
 >
-> **Релиз (если есть):** https://github.com/denis-peshkov/Cross.Headers/releases/tag/v1.3.1
+> **Релиз (если есть):** https://github.com/denis-peshkov/Cross.Headers/releases/tag/v2.0.0
 >
 > **Легенда:** ⬜ open · ✅ done · 🟨 partial / принято · ❌ blocker
 >
-> **Предыдущий план:** —
+> **Предыдущий план:** [RELEASE-PLAN-1.3.1.md](RELEASE-PLAN-1.3.1.md)
 >
-> Дельта: `origin/master...HEAD` — **2** коммита · **108** файлов · **+10600 / −104**. Open C/H/M/L пустые.
+> Дельта: `origin/master...HEAD` — **3** коммита · **111** файлов · **+10748 / −118**. Open C/H/M/L пустые.
 
 **CodeRabbit:**
 - не запускался.
@@ -35,6 +35,7 @@
 
 ## Принято (осознанный trade-off)
 
+- Major SemVer (`GitVersion.yml` `next-version: 2.0.0`) из‑за смены лицензии MIT → Apache-2.0, а не patch после `1.3.0`.
 - Shared Cursor rules/skills (включая Angular/frontend) живут в этом .NET-only репозитории ради multi-repo consistency.
 - NuGet license через SPDX `Apache-2.0` в nuspec без отдельного `LICENSE.md` в `files` пакета (выражение достаточно для NuGet.org).
 
@@ -44,9 +45,10 @@
 
 | # | Суть |
 |---|---|
-| ✅ #H1 BREAKING license MIT→Apache-2.0 | `docs/BREAKING.md` From 1.3.0→1.3.1: смена лицензии для потребителей |
-| ✅ #M1 CHANGELOG 1.3.0 vs 1.3.1 split | `v1.3.0` датирован 2 Nov 2026 (published); net11.0 / Apache / tooling — в `v1.3.1` |
-| ✅ #L1 nuspec releaseNotes for 1.3.1 | `config.nuspec` releaseNotes: краткий summary + ссылки на CHANGELOG / BREAKING |
+| ✅ #M2 Docs SemVer retarget to 2.0.0 | CHANGELOG / BREAKING / plan выровнены с GitVersion `MajorMinorPatch` = `2.0.0` |
+| ✅ #H1 BREAKING license MIT→Apache-2.0 | `docs/BREAKING.md` From 1.3.0→2.0.0: смена лицензии для потребителей |
+| ✅ #M1 CHANGELOG split vs published 1.3.0 | `v1.3.0` датирован 2 Nov 2026; net11.0 / Apache / tooling — в `v2.0.0` |
+| ✅ #L1 nuspec releaseNotes | `config.nuspec` releaseNotes: краткий summary + ссылки на CHANGELOG / BREAKING |
 | ✅ net11.0 TFM | csproj + TestHost 11.0.1 + CI SDK 11.0.x + nuspec `lib/net11.0` / dependency group |
 | ✅ ConfigureAwait(false) | Headers / DefaultHeaders / UserHeaders middleware |
 | ✅ nuspec path | `_nuget/config.nuspec` → `Cross.Headers/config.nuspec`; pack workflow обновлён |
@@ -56,13 +58,14 @@
 | ✅ Cursor guidance | rules + skills (release-plan, triage, CodeRabbit, pr-message, db-scripts) |
 | ✅ GitVersion feature label | named capture `(?<BranchName>.+)` for `{BranchName}` |
 | ✅ Issue template contact_links | `config.yml`: empty `contact_links` (blank issues disabled) |
+| ✅ GitVersion next-version 2.0.0 | якорь major после license change |
 
 ---
 
 ## Что в библиотеке уже нормально
 
-- Публичный контракт middleware order и `IHeadersContextAccessor` / CountryCode из `v1.3.0` не ломается этой дельтой (additive TFM + license + await).
-- Breaking gate / `docs/BREAKING.md` заведены как единственный consumer source для breaking.
+- Публичный API middleware / `IHeadersContextAccessor` / CountryCode из `v1.3.0` не ломается кодом дельты (additive TFM + await); breaking для потребителей — лицензия.
+- Breaking gate / `docs/BREAKING.md` — единственный consumer source для breaking.
 - Тестовый TFM-набор выровнен с библиотекой (`net6.0`–`net11.0`).
 
 ---
