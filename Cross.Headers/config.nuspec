@@ -1,4 +1,4 @@
-<?xml version="1.0"?>
+﻿<?xml version="1.0"?>
 <package xmlns="http://schemas.microsoft.com/packaging/2013/05/nuspec.xsd">
   <metadata>
     <id>Cross.Headers</id>
@@ -15,7 +15,7 @@
     <description>ASP.NET Core middleware boilerplate for handling correlation id, security headers and user context based on configuration and OpenIdConnect authentication.</description>
     <tags>.NET ASP.NET ASP.NETCore Middleware Headers Security CorrelationId CSP OpenIdConnect Configuration UserContext</tags>
     <releaseNotes>
-      Added X-Country-Code / CountryCode and CountryDefault; README and tests updated.
+      net11.0 TFM; license Apache-2.0; middleware ConfigureAwait(false). See docs/CHANGELOG.md and docs/BREAKING.md.
     </releaseNotes>
     <dependencies>
       <group targetFramework="net6.0">
