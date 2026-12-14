@@ -4,6 +4,18 @@ Published versions: [GitHub Releases](https://github.com/denis-peshkov/Cross.Hea
 
 ---
 
+## v2.0.1 — 14 Dec 2026
+
+### Packaging
+
+- Updated NuGet package icons: `icon.png`, `icon.svg`.
+
+### Repository tooling
+
+- `.cursor/triage`: bump `@cursor/sdk` to `^1.6.0`, add `zod` `^4.6.6`, refresh `yarn.lock`.
+
+---
+
 ## v2.0.0 — 14 Dec 2026
 
 ### Library
