@@ -1,19 +1,19 @@
 ﻿Ниже — **проблемы внутри библиотеки**, по уровню критичности. Аудит по дельте ветки относительно базовой ветки (обычно `master`).
 
-> **Версия:** `2.0.0` · **ветка:** `dev` · **база:** `origin/master` · **дата:** `2026-12-14`
+> **Версия:** `2.0.0` (published / closed) · **ветка:** `dev` · **база:** `origin/master` (`v1.3.0`) · **дата:** `2026-12-14`
 >
 > **Релиз (если есть):** https://github.com/denis-peshkov/Cross.Headers/releases/tag/v2.0.0
 >
 > **Легенда:** ⬜ open · ✅ done · 🟨 partial / принято · ❌ blocker
 >
-> **Предыдущий план:** [RELEASE-PLAN-1.3.1.md](RELEASE-PLAN-1.3.1.md)
+> **Предыдущий план:** —
 >
 > Дельта: `origin/master...HEAD` — **3** коммита · **111** файлов · **+10748 / −118**. Open C/H/M/L пустые.
 
 **CodeRabbit:**
 - не запускался.
 
-**PR:** —
+**PR:** [#6](https://github.com/denis-peshkov/Cross.Headers/pull/6) (BREAKING: switch package license to Apache-2.0 and harden the repository).
 
 ---
 
@@ -72,6 +72,4 @@
 
 ## Приоритет фиксов
 
-Оставшаяся работа этой дельты: **нет** (open C/H/M/L пустые).
-
-Кросс-версионный backlog: [`docs/TO-DO.md`](TO-DO.md).
+_(пусто — релиз `2.0.0` опубликован; открытый backlog → [`TO-DO.md`](TO-DO.md).)_

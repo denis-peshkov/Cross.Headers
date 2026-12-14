@@ -49,7 +49,7 @@
   resolved "https://registry.yarnpkg.com/@cursor/sdk-win32-x64/-/sdk-win32-x64-1.0.22.tgz#2d92602cecfc6f182cb01ca61e152e39deee4543"
   integrity sha512-Dy5aI6YN/9rWvGl78kG+UqqTCwdC/eT9SKf9NSPeLXriPaCRYs7JHH/93yuAUmO9IaX+mt/0tKl+CqsYaGimVg==
 
-"@cursor/sdk@^1.0.22":
+"@cursor/sdk@1.0.22":
   version "1.0.22"
   resolved "https://registry.yarnpkg.com/@cursor/sdk/-/sdk-1.0.22.tgz#12784eed9d522f7934bcaf295899c98f2baece9a"
   integrity sha512-xn99xoMvq/JwIXmWrpmEGMSY88zPr6dgxGSZYv3m9PytOBrawkwx9CHKosXs8m3ihVcQ+Wrt+TaEIUsgSNc5YA==

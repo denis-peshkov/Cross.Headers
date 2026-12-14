@@ -71,6 +71,8 @@ Skill [`release-plan`](SKILL.md) → **Section** · domain hint
 
 **Шапка — `Релиз (если есть):`** — `{{REPOSITORY_LINK}}/releases/tag/v{{VERSION}}` (не `—`; `{{REPOSITORY_LINK}}` из `git remote`, см. `resolve-target-version.sh` → `repository_link`).
 
+**Шапка — строка версии:** `**база:** \`{{BASE}}\` (\`v{{FROM_VERSION}}\`)` — `{{FROM_VERSION}}` = последний стабильный tag (`from_version` из `resolve-target-version.sh`), напр. `origin/master` (`v2.0.0`). В строке **Дельта** по-прежнему только `{{BASE}}...HEAD` без tag-суффикса. **Предыдущий план:** ссылка в backticks — `` [`RELEASE-PLAN-A.B.C.md`](RELEASE-PLAN-A.B.C.md) ``.
+
 **Шапка — хвост (после «Предыдущий план»):**
 
 1. **Дельта** (в `>` blockquote, после пустой `>`):
